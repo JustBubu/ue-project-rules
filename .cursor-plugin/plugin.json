@@ -2,5 +2,6 @@
   "name": "ue-project-rules",
   "version": "1.9.2",
   "description": "Reusable Cursor rules for Unreal Engine projects: source grounding, domain-based source layout, UI binding and refresh maintenance, and SVN commit scope. Engine tree, main module, and project plugins are resolved from the current project's .uproject. Each project keeps its own .cursor/rules/ue-project-binding.mdc for conventions that cannot be derived.",
-  "keywords": ["unreal", "ue5", "rules", "svn"]
+  "keywords": ["unreal", "ue5", "rules", "svn"],
+  "logo": "assets/logo.svg"
 }
