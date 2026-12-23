@@ -1,117 +1,117 @@
 ---
-description: UE 源码锚定——禁止臆造 API；Epic 底线 + 项目方言须 ADR；改前声明归属
+description: UE source grounding — never invent APIs; Epic is the baseline and project dialect requires an ADR; declare ownership before editing
 alwaysApply: false
 globs: "**/*.uproject,**/*.h,**/*.cpp,**/*.cs,**/*.Build.cs,**/*.Target.cs,**/*.uasset,**/*.umap"
 ---
 
 # Unreal source grounding
 
-引擎树、主模块和本仓插件从当前工程自己的 `.uproject` 与 `Plugins` 找，不要沿用别的工程的路径或模块名。源码域分区、备用引擎树、可写范围里的额外约定，见当前工程的 `.cursor/rules/ue-project-binding.mdc`（没有绑定文件时，这几项就按本规则的默认做法，不要猜某个工程的分区表）。
+Find the engine tree, the main module, and this repository's plugins from the current project's own `.uproject` and `Plugins`. Do not reuse paths or module names from another project. For extra conventions about source domain partitions, an alternate engine tree, or the writable scope, see the current project's `.cursor/rules/ue-project-binding.mdc` (when there is no binding file, use this rule's defaults for these items; do not guess some project's partition table).
 
-## 定位引擎、主模块和插件
+## Locating the engine, main module, and plugins
 
-- 读当前工程根目录的 `.uproject`。
-- 主模块：`Modules` 里列出的模块，源码在 `Source/<模块名>/`。有多个模块时都算本工程模块，不要默认成某一个项目的名字。
-- 本仓插件源码：`Plugins/*/Source/**`。插件目录名以磁盘上的为准，不要按 `.uproject` 里的插件显示名去猜文件夹名。
-- 默认引擎树：
-  - `EngineAssociation` 是版本号（如 `5.6`）时，读 `HKLM:\SOFTWARE\EpicGames\Unreal Engine\<版本>\InstalledDirectory`，引擎源码是该目录下的 `Engine\Source`。不要假定安装根一定是 `C:\software\UE\UE_<版本>`。
-  - `EngineAssociation` 是 `{GUID}` 时，在 `HKCU:\Software\Epic Games\Unreal Engine\Builds` 里用这个 GUID 找到引擎根目录，引擎源码是该目录下的 `Engine\Source`。
-- 绑定文件若写了备用引擎树，仅当用户明确启用时才用。不要默默换到备用树，也不要换到别的版本。
-- 找到的 `Engine\Source` 不存在，或关联对不上已安装引擎时，停下来报告查过的关联值和路径。不要改用另一个版本的引擎树。
+- Read the `.uproject` in the current project root.
+- Main module: the modules listed under `Modules`; their source is in `Source/<module name>/`. When there are several modules, all of them count as this project's modules; do not default to any one project's name.
+- This repository's plugin source: `Plugins/*/Source/**`. Plugin directory names are whatever is on disk; do not guess the folder name from the plugin display name in `.uproject`.
+- Default engine tree:
+  - When `EngineAssociation` is a version number (for example `5.6`), read `HKLM:\SOFTWARE\EpicGames\Unreal Engine\<version>\InstalledDirectory`; the engine source is `Engine\Source` under that directory. Do not assume the install root is necessarily `C:\software\UE\UE_<version>`.
+  - When `EngineAssociation` is a `{GUID}`, use that GUID to find the engine root in `HKCU:\Software\Epic Games\Unreal Engine\Builds`; the engine source is `Engine\Source` under that directory.
+- If the binding file names an alternate engine tree, use it only when the user explicitly enables it. Do not silently switch to the alternate tree, and do not switch to another version.
+- If the located `Engine\Source` does not exist, or the association does not match an installed engine, stop and report the association value and paths that were checked. Do not switch to an engine tree of another version.
 
 ## Authority
 
 - Baseline: Epic C++ Coding Standard (UE).
-- 项目方言只通过 `docs/adr/` 覆盖 Epic（首次冲突时再写）。ADR 至少含：背景 / 决策 / 后果 / 触及范围。
-- 没有 ADR，就不要用「仓库习惯」覆盖 Epic。
-- 社区风格指南不是依据。
+- Project dialect overrides Epic only through `docs/adr/` (write the ADR when the first conflict occurs). An ADR contains at least: context / decision / consequences / affected scope.
+- Without an ADR, do not override Epic with "repository convention".
+- Community style guides are not authoritative.
 
 ## Cite before use
 
-- 引擎源码以当前工程 `.uproject` 定位到的默认引擎树为准。备用树仅在用户明确启用时使用。
-- 工程内依据：当前工程的 `Source/<主模块>/**`、`Plugins/*/Source/**`。
-- 补丁里用到的每个引擎、插件、工程 API 必须在本地对上；记下 **路径 + 符号**。
-- 找不到就停。报告搜索过的路径和关键词。不要猜，不要默默换引擎树，不要用博客或记忆代替本地声明。
+- Engine source is the default engine tree located from the current project's `.uproject`. Use the alternate tree only when the user explicitly enables it.
+- In-project sources of truth: the current project's `Source/<main module>/**` and `Plugins/*/Source/**`.
+- Every engine, plugin, or project API used in a patch must be matched locally; record the **path + symbol**.
+- If it cannot be found, stop. Report the paths and keywords searched. Do not guess, do not silently switch engine trees, and do not substitute blogs or memory for local declarations.
 
-## Ownership gate（改之前）
+## Ownership gate (before editing)
 
-任务已写明则复述，否则先确认：
+Restate these if the task already states them; otherwise confirm them first:
 
-- 数据/路由/子系统 → C++ | 蓝图 | 不适用
-- 展示绑定/样式/关卡引用 → C++ | 蓝图 | 不适用
-- 本次拟改路径
-- API 依据（符号 → 要先核对的头文件或资产路径）
+- Data / routing / subsystems → C++ | Blueprint | Not applicable
+- Presentation binding / styling / level references → C++ | Blueprint | Not applicable
+- Paths to be changed this time
+- API basis (symbol → header file or asset path to verify first)
 
-## 可写范围
+## Writable scope
 
-- 默认可写：当前工程主模块 `Source/<模块名>/**`，以及本仓 `Plugins/**`。插件改动不另需按任务授权，除非绑定文件另有收紧。
-- 绑定文件若另外限制了可写范围，以绑定文件为准。
-- 定位到的引擎源码只用来核对 API，不要修改。
+- Writable by default: the current project's main module `Source/<module name>/**`, and this repository's `Plugins/**`. Plugin changes do not need separate per-task authorization, unless the binding file tightens this.
+- If the binding file further restricts the writable scope, the binding file takes precedence.
+- The located engine source is only for verifying APIs; do not modify it.
 
 ## Content / editor tools
 
-- 蓝图 / UMG 只用编辑器，或绑定文件写明的编辑器工具，能查到的类、函数、引脚名。
-- 记下资产路径（`/Game/...`）和节点 / 函数名。
-- 不要发明引擎节点。
+- For Blueprint / UMG, use only class, function, and pin names that can be found in the editor or in the editor tools named by the binding file.
+- Record the asset path (`/Game/...`) and the node / function names.
+- Do not invent engine nodes.
 
 ## Touch discipline
 
-- 只改任务需要的文件。不做顺手重构、无关重命名或格式化。
+- Change only the files the task requires. No drive-by refactoring, unrelated renaming, or formatting.
 
-## 代码收紧
+## Code tightening
 
-- 写代码时都要收紧重复与失效逻辑，不限于 UI。
-- 范围是本次已经改到的文件：同构拷贝、只转发的空壳接口、重复缓存、已经失效的逻辑。可以收紧，不必等用户点名。
-- 不扩大到任务以外的文件。不做无关重构、重命名或格式化。
+- Tighten duplicated and obsolete logic whenever code is written, not only in UI.
+- The scope is the files already touched by this change: isomorphic copies, hollow interfaces that only forward, duplicate caches, and logic that is already obsolete. These may be tightened without waiting for the user to ask.
+- Do not extend to files outside the task. No unrelated refactoring, renaming, or formatting.
 
 ## Reuse / OOP
 
-- 相同的 UI 块或绑定 / 刷新逻辑，按 `ui-live-bind` 抽共用再写差异。
+- For identical UI blocks or binding / refresh logic, follow `ui-live-bind`: extract the shared part, then write the differences.
 
-## 模块依赖
+## Module dependencies
 
-- 代码引用了另一个引擎模块、本仓插件或工程内模块时，核对该代码所属模块的 `Build.cs`。
-- 看 `PublicDependencyModuleNames` 和 `PrivateDependencyModuleNames`。只在 `.cpp` 里使用的依赖可以放私有侧；出现在公开头文件里的依赖应放公共侧。
-- 插件的模块名以该插件 `.uplugin` 的 `Modules` 为准，不要用文件夹名去猜。
-- 依赖缺失时补上本次引用需要的模块。不要为了省事加入没有用到的依赖。
+- When code references another engine module, a plugin in this repository, or a module in the project, check the `Build.cs` of the module that the code belongs to.
+- Look at `PublicDependencyModuleNames` and `PrivateDependencyModuleNames`. Dependencies used only in `.cpp` may go on the private side; dependencies that appear in public headers should go on the public side.
+- A plugin's module name is the one under `Modules` in that plugin's `.uplugin`; do not guess it from the folder name.
+- If a dependency is missing, add the module that this reference needs. Do not add unused dependencies for convenience.
 
-## 编译核对
+## Build verification
 
-- 改了 C++、`Build.cs` 或 `.Target.cs` 之后，用当前工程 `.uproject` 定位到的引擎编译编辑器目标。只改资产、没有改这些文件时，不必为此编译。
-- 编辑器目标是 `Source/*Editor.Target.cs` 里 `Type = TargetType.Editor` 的那个目标，目标名是文件名去掉 `.Target.cs`。
-- 命令：`"<引擎根>\Engine\Build\BatchFiles\Build.bat" <编辑器目标> Win64 Development -Project="<uproject 完整路径>" -WaitMutex`。引擎根是前面定位到的 `Engine\Source` 的上两级目录。
-- 如果编译失败是因为编辑器占用了 DLL 或其它产物，把被占用的文件和失败原因报出来。不要改用另一个版本的引擎再编，也不要为此结束用户正在开的编辑器，除非用户要求。
-- 把编译错误报出来。编译失败就不要说改动已经完成。引擎或构建工具找不到时，说明卡在哪一步，不要改用另一个版本的引擎来编。
-- 用户明确说不要编译时，跳过这一步并说明没有编译。
+- After changing C++, `Build.cs`, or `.Target.cs`, build the editor target with the engine located from the current project's `.uproject`. If only assets changed and none of these files changed, no build is needed for this.
+- The editor target is the target with `Type = TargetType.Editor` in `Source/*Editor.Target.cs`; the target name is the file name without `.Target.cs`.
+- Command: `"<engine root>\Engine\Build\BatchFiles\Build.bat" <editor target> Win64 Development -Project="<full path to the uproject>" -WaitMutex`. The engine root is two levels above the `Engine\Source` located earlier.
+- If the build fails because the editor is locking a DLL or other output, report the locked files and the cause of the failure. Do not build with another engine version instead, and do not close the editor the user has open for this purpose, unless the user asks.
+- Report build errors. If the build fails, do not say the change is complete. If the engine or build tools cannot be found, explain which step is blocked; do not build with another engine version instead.
+- If the user explicitly says not to build, skip this step and state that no build was run.
 
-## 已有自动化测试
+## Existing automation tests
 
-- 编译通过后，如果本次改动的行为已被工程里已有的自动化测试覆盖，用当前工程 `.uproject` 定位到的引擎运行这些测试，并把失败报出来。
-- 测试名以测试代码里登记的名字为准，例如 `IMPLEMENT_SIMPLE_AUTOMATION_TEST` 的第二个参数。不要猜测试名。
-- 命令：`"<引擎根>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<uproject 完整路径>" -ExecCmds="Automation RunTests <测试名前缀>; Quit" -unattended -nopause -nullrhi -nosplash -nosound "-TestExit=Automation Test Queue Empty"`。引擎根是前面定位到的 `Engine\Source` 的上两级目录。
-- 没有覆盖本次改动的已有测试时，不要为此新写测试，也不要跑无关测试。
-- 测试失败就不要说改动已经完成。如果失败是因为编辑器占用了 DLL 或其它产物，把被占用的文件和失败原因报出来。不要改用另一个版本的引擎再跑，也不要为此结束用户正在开的编辑器，除非用户要求。
-- 用户明确说不要编译时，也不跑这些测试，并说明没有跑。
+- After a successful build, if existing automation tests in the project cover the behavior of this change, run those tests with the engine located from the current project's `.uproject`, and report any failures.
+- Test names are the names registered in the test code, for example the second argument of `IMPLEMENT_SIMPLE_AUTOMATION_TEST`. Do not guess test names.
+- Command: `"<engine root>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<full path to the uproject>" -ExecCmds="Automation RunTests <test name prefix>; Quit" -unattended -nopause -nullrhi -nosplash -nosound "-TestExit=Automation Test Queue Empty"`. The engine root is two levels above the `Engine\Source` located earlier.
+- If no existing test covers this change, do not write new tests for it, and do not run unrelated tests.
+- If a test fails, do not say the change is complete. If the failure is because the editor is locking a DLL or other output, report the locked files and the cause of the failure. Do not rerun with another engine version instead, and do not close the editor the user has open for this purpose, unless the user asks.
+- If the user explicitly says not to build, do not run these tests either, and state that they were not run.
 
-## 反射头文件
+## Reflection headers
 
-- 新建带 `UCLASS`、`USTRUCT`、`UENUM` 或 `UINTERFACE` 的头文件时，必须包含对应的 `<文件名>.generated.h`，并且它必须是该头文件的最后一个 `#include`。
-- 已有反射头文件若缺少这一项，或它不是最后一个 include，在本次改到该文件时补正。
+- When creating a header with `UCLASS`, `USTRUCT`, `UENUM`, or `UINTERFACE`, it must include the corresponding `<file name>.generated.h`, and that must be the last `#include` in the header.
+- If an existing reflection header is missing this include, or it is not the last include, fix it when this change touches that file.
 
-## 模块导出宏
+## Module export macro
 
-- 新建放在 `Public/` 下、会被模块外引用的类型时，在类型声明上加上该模块的导出宏。宏名是模块名的大写形式加 `_API`。模块名以当前工程 `.uproject` 的 `Modules`，或该插件 `.uplugin` 的 `Modules` 为准。不要写死某一个工程的宏名。
-- 已有公开类型若本次改到该声明且缺少这个宏，补上。
+- When creating a type under `Public/` that will be referenced from outside the module, add the module's export macro to the type declaration. The macro name is the module name in upper case plus `_API`. The module name is the one under `Modules` in the current project's `.uproject`, or under `Modules` in that plugin's `.uplugin`. Do not hard-code any one project's macro name.
+- If an existing public type lacks this macro and this change touches that declaration, add it.
 
-## 反射改名
+## Reflection renames
 
-- 重命名已有的反射类型、`UPROPERTY` 或枚举（包括枚举值）时，在 `Config/DefaultEngine.ini` 的 `[CoreRedirects]` 补上对应重定向，让已有蓝图和资产仍能找到新名字。
-- 类用 `ClassRedirects`，属性用 `PropertyRedirects`，枚举或枚举值用 `EnumRedirects`。旧名和新名写成 `/Script/<模块名>.<类型>`，属性再带上属性名。模块名按当前工程或该插件的模块名，不要写死某一个工程。
-- 先看这个文件里已有的 `[CoreRedirects]`，沿用同样写法。不要删掉已有的重定向。
-- 只改显示名、没有改反射名字时，不必加。
+- When renaming an existing reflected type, `UPROPERTY`, or enum (including enum values), add the corresponding redirect under `[CoreRedirects]` in `Config/DefaultEngine.ini`, so existing Blueprints and assets can still find the new name.
+- Use `ClassRedirects` for classes, `PropertyRedirects` for properties, and `EnumRedirects` for enums or enum values. Write old and new names as `/Script/<module name>.<type>`, and for properties append the property name. Use the module name of the current project or of that plugin; do not hard-code any one project.
+- First look at the existing `[CoreRedirects]` in this file and follow the same format. Do not remove existing redirects.
+- If only the display name changed and the reflected name did not, no redirect is needed.
 
-## 资产移动
+## Moving assets
 
-- 移动或重命名 `.uasset`、`.umap` 时，在编辑器里做，让原位置留下 Redirector。不要只在磁盘上挪这些文件。
-- `svn move` 只保留版本历史，不会留下资产重定向。
-- 如果发现资产已经在磁盘上被挪走，报告原路径可能缺少 Redirector，不要把 `svn move` 当成已经修好引用。
+- Move or rename `.uasset` and `.umap` files in the editor, so that a Redirector is left at the original location. Do not move these files only on disk.
+- `svn move` only preserves version history; it does not leave an asset redirect.
+- If an asset turns out to have already been moved on disk, report that the original path may be missing a Redirector; do not treat `svn move` as having fixed the references.

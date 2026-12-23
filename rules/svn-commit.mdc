@@ -1,24 +1,24 @@
 ---
-description: 用户要求 SVN 提交、更新或处理冲突时使用；适用于 UE 工程的提交范围与中文 log
+description: Use when the user asks for an SVN commit, update, or conflict resolution; covers commit scope for UE projects and requires Chinese commit logs
 alwaysApply: false
 ---
 
-# SVN 提交
+# SVN commit
 
-- **提交 log 必须使用中文**（简明说明改动目的与影响；不要只用英文）。
-- 已 `svn add` 的路径须一并提交，不要漏已入队文件。
-- 用户要求提交时，先对整个项目路径看 `svn status`，不要只看 `Content/`。项目路径下仍是 `?` 的文件，包括本次新增的 `.h`、`.cpp`、`.cs`、Content 资产，以及此前留下的未纳入版本控制的项目文件（例如 `tools/` 下的脚本），先 `svn add`，再与同批一起提交。不要 `svn add` 构建产物、打包目录、仓库根上的打包文件、构建日志、`.scratch` 这类临时目录，以及已被忽略的路径。
-- 不要 `svn add` 构建产物、打包目录，以及默认不提交的 `Config/DefaultEngine.ini`、`Config/DefaultGame.ini`。本次为反射改名写入 Core Redirect、且该文件仍是 `?` 时除外。
-- **项目路径下的未提交改动**：用户说「提交」时，先对项目路径做 `svn status`，包括 `Content/`、`Source/`、`tools/`、`Plugins/` 和项目规则、文档。有 `M` / 已 `svn add` 的文件，以及仍是 `?` 的项目文件，须**与同批一并提交**，不要只交代码或只交 `Content/`。构建产物、打包目录、仓库根上的打包文件、构建日志和 `.scratch` 除外。
-- 默认**不**提交：`Config/DefaultEngine.ini`、`Config/DefaultGame.ini`（除非用户点名要交配置）。
-- 例外：本次为反射改名写入的 Core Redirect 所改动的 `Config/DefaultEngine.ini`，要与同批改动一起提交。如果这个文件里还有与重定向无关的本地改动，列出来问用户，不要把无关改动一起交。
-- 默认不提交构建产物：`Binaries` / `Intermediate` / `Saved` / 打包目录，以及仓库根上的打包文件。是否属于这类产物，按当前改动和文件位置判断，不要依赖绑定文件逐个列出（除非用户明确要求提交）。
-- **`svn status` 为 `!`（缺失）的旧路径**：如果这是本次移动或重命名造成的，不要 `svn delete`，也不要把新路径只当新文件 `svn add`。先把新位置的文件移回旧路径，再执行 `svn move <旧路径> <新路径>`，让移动保留历史。确认不了对应的新路径时，列出来问用户，不要当成删除。`.uasset`、`.umap` 即使已经用 `svn move` 记下，也不能代替编辑器留下的 Redirector。
-- 其余 `!` 的旧路径：先 `svn delete`，把删除纳入版本控制。只有用户要求提交时，才与同批改动一起提交，或紧随其后单独提交。不要只删不记，也不要在用户没要求提交时自行提交。
+- **Commit logs must be written in Chinese** (briefly describe the purpose and impact of the change; do not use English only).
+- Paths that are already `svn add`ed must be committed together; do not leave out scheduled files.
+- When the user asks to commit, first run `svn status` on the entire project path, not only `Content/`. For files under the project path that are still `?`, including `.h`, `.cpp`, `.cs`, and Content assets added by this change, as well as project files left unversioned from before (for example scripts under `tools/`), run `svn add` first, then commit them with the same batch. Do not `svn add` build outputs, packaging directories, packaged files at the repository root, build logs, temporary directories such as `.scratch`, or paths that are already ignored.
+- Do not `svn add` build outputs, packaging directories, or `Config/DefaultEngine.ini` and `Config/DefaultGame.ini`, which are not committed by default. The exception is when this change wrote a Core Redirect for a reflection rename and that file is still `?`.
+- **Uncommitted changes under the project path**: when the user says "commit", first run `svn status` on the project path, including `Content/`, `Source/`, `tools/`, `Plugins/`, and project rules and docs. Files that are `M` / already `svn add`ed, and project files that are still `?`, must **be committed together with the same batch**; do not commit only code or only `Content/`. Build outputs, packaging directories, packaged files at the repository root, build logs, and `.scratch` are excluded.
+- By default, **do not** commit: `Config/DefaultEngine.ini`, `Config/DefaultGame.ini` (unless the user explicitly asks to commit config).
+- Exception: a `Config/DefaultEngine.ini` changed by a Core Redirect written for a reflection rename in this change must be committed with the same batch. If this file also contains local changes unrelated to the redirect, list them and ask the user; do not commit the unrelated changes along with it.
+- By default, do not commit build outputs: `Binaries` / `Intermediate` / `Saved` / packaging directories, and packaged files at the repository root. Decide whether something is such an output from the current change and the file location; do not rely on the binding file to list them one by one (unless the user explicitly asks to commit it).
+- **Old paths whose `svn status` is `!` (missing)**: if this was caused by a move or rename in this change, do not `svn delete`, and do not `svn add` the new path merely as a new file. First move the file at the new location back to the old path, then run `svn move <old path> <new path>`, so the move keeps its history. If the corresponding new path cannot be confirmed, list it and ask the user; do not treat it as a deletion. Even if `.uasset` or `.umap` files have already been recorded with `svn move`, this does not replace the Redirector left by the editor.
+- For other old paths marked `!`: first run `svn delete` so the deletion is put under version control. Only when the user asks to commit, commit it with the same batch, or commit it separately right after. Do not delete without recording it, and do not commit on your own when the user has not asked to commit.
 
-## 冲突
+## Conflicts
 
-更新或合并冲突时，先看当前工程的 `.cursor/rules/ue-project-binding.mdc` 有没有写冲突约定。
+On an update or merge conflict, first check whether the current project's `.cursor/rules/ue-project-binding.mdc` specifies a conflict convention.
 
-- 绑定文件写了约定：按绑定文件处理。
-- 绑定文件没写：不要自动选 mine 或 theirs。列出冲突路径，请用户逐项决定。
+- If the binding file specifies a convention: follow the binding file.
+- If the binding file does not: do not automatically choose mine or theirs. List the conflicting paths and ask the user to decide each one.

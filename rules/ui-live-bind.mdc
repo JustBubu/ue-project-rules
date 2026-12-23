@@ -1,16 +1,16 @@
 ---
-description: 改 UI 绑定或刷新时使用：先对齐现有数据流，抽共用再写差异
+description: "Use when changing UI binding or refresh: align with the existing data flow first, extract shared parts, then write the differences"
 alwaysApply: false
 globs: "**/UI/**,**/*Widget*.h,**/*Widget*.cpp,**/UMG/**/*.uasset"
 ---
 
-# UI 绑定与刷新
+# UI binding and refresh
 
-只在改 UI 绑定、直播刷新或同类展示逻辑时使用。不要因为这条规则去改无关文件。
+Use only when changing UI binding, live refresh, or similar presentation logic. Do not change unrelated files because of this rule.
 
-通用的代码收紧见 `ue-source-grounded`，写代码时都适用，不限于 UI。
+For general code tightening, see `ue-source-grounded`, which applies whenever code is written, not only in UI.
 
-1. **先对齐现有数据流**（已有的表、事件、绑点类型），再写新字段。
-2. **抽共用再写差异**：相同的 UI 块或绑定 / 刷新逻辑抽成可复用 `UUserWidget`、共用基类或 FunctionLibrary；子类只写「怎么取数/怎么显示」。
-3. **少发明平行机制**；能复用现有面板、Widget 或基类，就不要再开一套。
-4. 禁止在同一个父控件里堆多套同构 `BindWidget`（如 LabelA/ValueA、LabelB/ValueB）。一行一个 Label+Value，由子 Widget 组合。用组合，避免复制字段和复制 `Refresh` 分支。
+1. **Align with the existing data flow first** (existing tables, events, binding types), then write new fields.
+2. **Extract shared parts, then write the differences**: extract identical UI blocks or binding / refresh logic into a reusable `UUserWidget`, a shared base class, or a FunctionLibrary; subclasses only write "how to get the data / how to display it".
+3. **Invent fewer parallel mechanisms**; if an existing panel, Widget, or base class can be reused, do not start another set.
+4. Do not pile multiple isomorphic `BindWidget` sets into the same parent widget (for example LabelA/ValueA, LabelB/ValueB). One Label+Value per row, composed from a child Widget. Use composition, and avoid duplicated fields and duplicated `Refresh` branches.

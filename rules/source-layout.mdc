@@ -1,22 +1,22 @@
 ---
-description: 新建/改动 C++ 按域分子目录，Public/Private 镜像
+description: Place new or changed C++ in domain subdirectories, with Public/Private mirrored
 alwaysApply: false
 globs: "**/*.uproject,**/*.h,**/*.cpp,**/*.cs,**/*.Build.cs,**/*.Target.cs"
 ---
 
-# 源码目录布局
+# Source directory layout
 
-主模块是当前工程 `.uproject` 的 `Modules` 里列出的模块，源码在 `Source/<模块名>/`。现有域分区见当前工程的 `.cursor/rules/ue-project-binding.mdc`。没有绑定文件、或绑定没有分区表时，沿用该模块已经存在的目录习惯，不要套用别的工程的分区表。
+The main module is a module listed under `Modules` in the current project's `.uproject`; its source is in `Source/<module name>/`. Existing domain partitions are in the current project's `.cursor/rules/ue-project-binding.mdc`. When there is no binding file, or the binding has no partition table, follow the directory conventions the module already has; do not apply another project's partition table.
 
-## 原则
+## Principles
 
-- **按领域分子目录**，不要把新文件直接堆在 `Data/`、`UI/`、`Actor/` 等父目录根下。
-- `Public/` 与 `Private/` **镜像同名相对路径**（头在 Public，实现在 Private）。
-- `#include` 使用模块内路径，例如 `Data/<域>/Foo.h`。
-- 新增域时先建子目录再落文件。跨域小件放绑定文件里标成「父目录根只放跨域小件」的位置；绑定没写时，放进已经承担这个角色的父目录根，不要为单文件造深层空壳。
-- 插件内保持该插件既有目录习惯，不套用主模块分区表。
+- **Group subdirectories by domain**; do not pile new files directly at the root of parent directories such as `Data/`, `UI/`, or `Actor/`.
+- `Public/` and `Private/` **mirror the same relative paths** (headers in Public, implementations in Private).
+- `#include` uses the module-relative path, for example `Data/<domain>/Foo.h`.
+- When adding a domain, create the subdirectory first, then add files. Small cross-domain pieces go where the binding file marks it as "parent directory roots hold only small cross-domain pieces"; if the binding does not say, put them in the parent directory root that already serves this role, and do not create deep empty shells for a single file.
+- Inside a plugin, keep that plugin's existing directory conventions; do not apply the main module's partition table.
 
-## 禁止
+## Forbidden
 
-- 在已有域的父目录根上继续新增业务子系统、Settings、DataTable 行结构。
-- 仅为好看拆出 `Subsystem/`、`Settings/`、`Types/` 这类按文件种类的空分层。
+- Continuing to add business subsystems, Settings, or DataTable row structs at the root of the parent directory of an existing domain.
+- Splitting out empty layers by file kind, such as `Subsystem/`, `Settings/`, or `Types/`, only for looks.
